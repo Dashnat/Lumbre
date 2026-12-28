@@ -1,0 +1,15 @@
+LUMBRE
+
+1. Abre Lumbre.exe (doble clic).
+2. No lo saques de esta carpeta: necesita la carpeta _internal que está a su lado.
+
+Las demás carpetas y archivos son lo mismo que hay en GitHub (el código). No hacen
+falta para usar el programa, y cambiarlos no lo modifica.
+
+Si Windows muestra "Windows protegió su PC", pulsa "Más información" y luego
+"Ejecutar de todas formas". Sale porque el programa no está firmado.
+
+Para tener un acceso en el escritorio: clic derecho en Lumbre.exe, "Enviar a",
+"Escritorio" (en Windows 11, primero "Mostrar más opciones").
+
+Cuando haya una versión nueva, Lumbre te lo dirá y la instalará si aceptas.

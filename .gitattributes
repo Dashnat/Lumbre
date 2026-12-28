@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ttf binary
+*.webp binary
+# the download page is not part of the program's ZIP
+pagina export-ignore

@@ -1,0 +1,187 @@
+# Tests Lumbre on Windows, builds the portable ZIP, unpacks it, checks that the
+# unpacked program really plays video, and publishes it under "Releases".
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "tests/**", "packaging/**", "pyproject.toml", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      LUMBRE_AO: "null"
+      GALLIUM_DRIVER: llvmpipe
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install -q . pytest pytest-timeout pyinstaller
+          choco install ffmpeg --no-progress -y
+
+      - name: Descargar libmpv y OpenGL por software
+        run: |
+          gh release download -R shinchiro/mpv-winbuild-cmake -p 'mpv-dev-x86_64-2*.7z' -D downloads
+          7z x -y downloads/mpv-dev-x86_64-2*.7z -ompv libmpv-2.dll
+          sha256sum downloads/mpv-dev-x86_64-2*.7z mpv/libmpv-2.dll | tee libmpv.sha256
+          # the build machine has no graphics card: Mesa draws OpenGL in software (tests only)
+          gh release download -R pal1000/mesa-dist-win -p 'mesa3d-*-release-msvc.7z' -D downloads
+          7z x -y downloads/mesa3d-*-release-msvc.7z -omesa x64/opengl32.dll x64/libgallium_wgl.dll
+          cygpath -w "$PWD/mpv" >> "$GITHUB_PATH"
+
+      - name: Pantalla más grande
+        shell: pwsh
+        continue-on-error: true
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+
+      - name: Pruebas en Windows
+        id: tests
+        continue-on-error: true
+        run: |
+          cp mesa/x64/*.dll "$(python -c 'import sys; print(sys.base_prefix)')"
+          report() { sed -e 's/%/%25/g' | sed -z -e 's/\r//g' -e 's/\n/%0A/g'; }
+          status=0
+          : > summary.txt
+          # one process per file: a crash in one does not hide the others
+          for file in tests/test_*.py; do
+            code=0
+            python -m pytest "$file" -v --tb=short --timeout=120 -p no:cacheprovider -p no:faulthandler > one.log 2>&1 || code=$?
+            echo "$file -> $code: $(tail -n 1 one.log)" | tee -a summary.txt
+            if [ $code -ne 0 ]; then
+              status=1
+              cat one.log
+              detail=$( {
+                grep -E '::test_' one.log | tail -n 3
+                grep -E '^(FAILED|ERROR) |^E |^tests[\\/].*:[0-9]+|\+ Timeout \+' one.log | head -n 60
+                grep -E 'Windows fatal' one.log | grep -v e24c4a02 | sort | uniq -c
+                grep -A25 -E '^Current thread' one.log | head -n 60
+              } | head -c 30000 | report ) || true
+              echo "::error title=$file::$detail"
+            fi
+          done
+          echo "::notice title=Pruebas::$(report < summary.txt)"
+          exit $status
+
+      - name: Empaquetar
+        run: |
+          # the test-only OpenGL driver must not end up in the program
+          base="$(python -c 'import sys; print(sys.base_prefix)')"
+          rm "$base/opengl32.dll" "$base/libgallium_wgl.dll"
+          # this is how the program knows that it is packaged and can replace itself
+          echo "${{ github.run_number }}" > src/lumbre/ui/assets/compilacion.txt
+          pyinstaller --noconfirm --clean --windowed --name Lumbre --log-level WARN \
+            --icon packaging/lumbre.ico \
+            --add-data "src/lumbre/ui/qml;lumbre/ui/qml" \
+            --add-data "src/lumbre/ui/assets;lumbre/ui/assets" \
+            --add-binary "mpv/libmpv-2.dll;." \
+            --runtime-hook packaging/runtime_mpv.py \
+            --collect-all pillow_heif --collect-all rawpy \
+            --hidden-import PySide6.QtOpenGL --hidden-import PySide6.QtSvg \
+            --hidden-import PySide6.QtQuickControls2 \
+            --paths src packaging/lumbre_gui.py
+          if find dist/Lumbre -iname 'libgallium*' -o -iname 'opengl32.dll' | grep .; then
+            echo "::error title=Empaquetado::se ha colado el OpenGL de pruebas"; exit 1
+          fi
+          # the program plus everything that is in the repository
+          git archive HEAD | tar -x -C dist/Lumbre
+          cp packaging/LEEME.txt dist/Lumbre/
+          echo "::notice title=Tamaños::$(cd dist/Lumbre && { echo "total $(du -sm . | cut -f1) MB en $(find . -type f | wc -l) archivos"; find . -type f -size +25M -printf '%s %p\n' | sort -rn; } | sed -z 's/\n/%0A/g')"
+          (cd dist && 7z a -tzip -mx=7 -bso0 -bsp0 Lumbre-Windows.zip Lumbre)
+          ls -l dist/Lumbre-Windows.zip
+          # what a copy of Lumbre reads to know that there is something newer
+          version=$(python -c 'import sys; sys.path.insert(0, "src"); import lumbre; print(lumbre.__version__)')
+          printf '{"compilacion": %s, "version": "%s", "sha256": "%s", "bytes": %s}\n' \
+            "${{ github.run_number }}" "$version" \
+            "$(sha256sum dist/Lumbre-Windows.zip | cut -d' ' -f1)" \
+            "$(stat -c %s dist/Lumbre-Windows.zip)" > dist/actualizacion.json
+
+      - name: Descomprimir y comprobar el programa
+        run: |
+          mkdir check
+          ffmpeg -hide_banner -loglevel error -f lavfi -i testsrc2=size=640x360:rate=25:duration=20 \
+            -f lavfi -i sine=duration=20 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest check/video.mp4
+          (cd check && python -c "from PIL import Image; from pillow_heif import register_heif_opener as r; r(); i=Image.new('RGB',(320,240),(200,60,40)); i.save('photo.png'); i.save('photo.heic')")
+          ffmpeg -hide_banner -loglevel error -f lavfi -i sine=duration=4 -c:a libmp3lame check/song.mp3
+          python -c "
+          from mutagen.id3 import ID3, APIC, TIT2
+          tags = ID3(); tags.add(TIT2(encoding=3, text='Brisa'))
+          tags.add(APIC(encoding=3, mime='image/png', type=3, data=open('check/photo.png','rb').read()))
+          tags.save('check/song.mp3')"
+          ffmpeg -hide_banner -loglevel error -i check/video.mp4 -attach check/photo.png \
+            -metadata:s:t mimetype=image/png -metadata:s:t filename=cover.png -c copy check/cover.mkv
+          # a folder with spaces and accents, as many real download folders have
+          unpacked="check/Descargas del año único"
+          7z x -y -bso0 -bsp0 dist/Lumbre-Windows.zip -o"$unpacked"
+          for file in Lumbre.exe README.md pyproject.toml src/lumbre/app.py docs/LICENCIAS.md; do
+            test -f "$unpacked/Lumbre/$file"
+          done
+          cp mesa/x64/*.dll "$unpacked/Lumbre/"
+          cp mesa/x64/*.dll "$unpacked/Lumbre/_internal/"
+          export LUMBRE_SELFTEST="$(cygpath -w "$PWD/check")" LUMBRE_HOME="$(cygpath -w "$PWD/check/home")"
+          status=0
+          PATH="$(echo "$PATH" | tr ':' '\n' | grep -v '/mpv$' | paste -sd:)" timeout 180 "$unpacked/Lumbre/Lumbre.exe" || status=$?
+          result=$(cat check/result.json 2>/dev/null || echo "no result, exit $status")
+          echo "::notice title=Programa descomprimido::$(printf %s "$result" | sed 's/%/%25/g' | head -c 4000)"
+          if [ $status -ne 0 ]; then
+            log=check/home/data/lumbre.log
+            [ -f $log ] && echo "::error title=Registro::$(tail -n 40 $log | sed -e 's/%/%25/g' | sed -z -e 's/\r//g' -e 's/\n/%0A/g')"
+            exit $status
+          fi
+
+      - name: Comprobar que el programa se actualiza solo
+        run: |
+          mkdir -p update/old update/new check2
+          7z x -y -bso0 -bsp0 dist/Lumbre-Windows.zip -oupdate/old
+          7z x -y -bso0 -bsp0 dist/Lumbre-Windows.zip -oupdate/new
+          # a file of the person's beside the program must survive; one of the old program must not
+          echo mio > "update/old/Lumbre/mi archivo.txt"
+          echo viejo > update/old/Lumbre/_internal/viejo.txt
+          cp mesa/x64/*.dll update/old/Lumbre/
+          cp mesa/x64/*.dll update/new/Lumbre/
+          cp mesa/x64/*.dll update/new/Lumbre/_internal/
+          cp check/video.mp4 check/photo.png check/photo.heic check/song.mp3 check/cover.mkv check2/
+          # the reopened program inherits these and checks itself
+          export LUMBRE_SELFTEST="$(cygpath -w "$PWD/check2")" LUMBRE_HOME="$(cygpath -w "$PWD/check2/home")"
+          trap 'cat check2/home/data/actualizacion.log check2/result.json 2>/dev/null || true' EXIT
+          PATH="$(echo "$PATH" | tr ':' '\n' | grep -v '/mpv$' | paste -sd:)" \
+            timeout 180 update/new/Lumbre/Lumbre.exe --apply-update "$(cygpath -w "$PWD/update/old/Lumbre")" 0
+          # that helper leaves as soon as it has reopened the program: wait for the answer
+          for _ in $(seq 150); do [ -f check2/result.json ] && break; sleep 1; done
+          sleep 2
+          test ! -e update/old/Lumbre/_internal/viejo.txt
+          test -f "update/old/Lumbre/mi archivo.txt"
+          grep -q '"ok": true' check2/result.json
+          grep -q '"build": ${{ github.run_number }},' check2/result.json
+
+      - name: Publicar el ZIP
+        if: steps.tests.outcome == 'success'
+        run: |
+          note="Pruebas automáticas en Windows: superadas."
+          printf '%s\n\nDescarga **Lumbre-Windows.zip**, extráelo y abre **Lumbre.exe**. No se instala.\n\n```\n%s\n```\n' \
+            "$note" "$(cat libmpv.sha256)" > notes.md
+          # one release per version: a new download comes out when __version__ goes up
+          version=$(python -c 'import sys; sys.path.insert(0, "src"); import lumbre; print(lumbre.__version__)')
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "::notice title=Sin publicar::La versión $version ya está publicada. Para sacar otra, sube el número en src/lumbre/__init__.py y pyproject.toml."
+          else
+            gh release create "v$version" dist/Lumbre-Windows.zip dist/actualizacion.json \
+              --target "${{ github.sha }}" --title "Lumbre $version" --notes-file notes.md
+          fi
+
+      - name: Resultado
+        if: steps.tests.outcome != 'success'
+        run: exit 1

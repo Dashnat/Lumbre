@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="none">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumbre: tus vídeos, fotos y música en tu computadora</title>
+<meta name="description" content="Reproductor de vídeo y música y visor de fotos para Windows. Gratis, sin cuentas, sin anuncios y sin subir nada a internet.">
+<meta name="theme-color" content="#131924">
+<link rel="icon" href="img/lumbre.png" type="image/png">
+<style>
+@font-face { font-family: "Bricolage"; src: url("fonts/BricolageGrotesque-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("fonts/Figtree-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("fonts/Figtree-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+
+/* The page wears the same colours as the app: each theme is the app's own. */
+:root { --bg: #131924; --surface: #1a2231; --line: #2e3a4f; --text: #eaf0f7; --muted: #9aa8bf;
+        --fill: #ffb547; --ink: #1c1304; --link: #ffb547; color-scheme: dark; }
+:root[data-tema="aurora"] { --bg: #000000; --surface: #141417; --line: #2e2e34; --text: #f5f5f7; --muted: #a5a5ae;
+        --fill: #5fd8a5; --ink: #062015; --link: #5fd8a5; }
+:root[data-tema="synthwave"] { --bg: #000000; --surface: #141417; --line: #2e2e34; --text: #f5f5f7; --muted: #a5a5ae;
+        --fill: #ff94c2; --ink: #2e0718; --link: #ff94c2; }
+:root[data-tema="jade"] { --bg: #161616; --surface: #1f1f1f; --line: #393939; --text: #efefef; --muted: #a8a8a8;
+        --fill: #bfe05a; --ink: #161c02; --link: #bfe05a; }
+:root[data-tema="nebula"] { --bg: #000000; --surface: #141417; --line: #2e2e34; --text: #f5f5f7; --muted: #a5a5ae;
+        --fill: #b9a2ff; --ink: #170d33; --link: #b9a2ff; }
+:root[data-tema="solaris"] { --bg: #eef1f5; --surface: #ffffff; --line: #d0d8e3; --text: #17202e; --muted: #526078;
+        --fill: #ffb547; --ink: #1c1304; --link: #8a4a00; color-scheme: light; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.6 "Figtree", "Segoe UI", sans-serif; }
+h1, h2 { font-family: "Bricolage", "Segoe UI", sans-serif; font-weight: 700; line-height: 1.08; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 6vw, 4.4rem); max-width: 19ch; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); }
+p { margin: 0; max-width: 62ch; }
+a { color: var(--link); }
+a:focus-visible, input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 3px; }
+img { display: block; max-width: 100%; height: auto; }
+.ancho { width: min(1120px, 100% - 40px); margin-inline: auto; }
+
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px; }
+.marca { display: flex; align-items: center; gap: 10px; font: 700 1.35rem "Bricolage", "Segoe UI", sans-serif; color: var(--text); text-decoration: none; }
+.marca img { width: 34px; height: 34px; }
+
+.portada { padding-block: clamp(28px, 6vw, 72px) 0; }
+.portada p.entrada { margin-top: 20px; font-size: 1.2rem; color: var(--muted); max-width: 54ch; }
+.descarga { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 30px; }
+.boton { display: inline-block; background: var(--fill); color: var(--ink); font-weight: 600; font-size: 1.15rem; padding: 15px 28px; border-radius: 10px; text-decoration: none; }
+.boton:hover { filter: brightness(1.08); }
+.descarga small { font-size: 0.95rem; color: var(--muted); max-width: 34ch; line-height: 1.45; }
+
+.pantalla { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.pantalla img { width: 100%; }
+.portada figure { margin: clamp(36px, 5vw, 60px) 0 0; }
+.portada figure img { aspect-ratio: 16 / 10; transition: opacity 0.22s; }
+.portada figure img.cambiando { opacity: 0.15; }
+
+fieldset { border: 0; margin: 20px 0 0; padding: 0; }
+legend { padding: 0; margin-bottom: 10px; color: var(--muted); }
+.temas { display: flex; flex-wrap: wrap; gap: 8px; }
+.temas label { cursor: pointer; }
+.temas input { position: absolute; opacity: 0; pointer-events: none; }
+.temas span { display: flex; align-items: center; gap: 9px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 0.95rem; }
+.temas span::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--punto); }
+.temas input:checked + span { border-color: var(--link); background: var(--surface); }
+
+section { margin-top: clamp(72px, 10vw, 128px); }
+.fila { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.fila.al-reves { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+.fila.al-reves > div:first-child { order: 2; }
+.fila p { margin-top: 14px; color: var(--muted); }
+.musica > p { margin-top: 14px; color: var(--muted); }
+.canciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+
+.mas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin: 26px 0 0; padding: 0; list-style: none; }
+.mas li { padding-block: 14px; border-top: 1px solid var(--line); }
+
+ol.pasos { margin: 26px 0 0; padding-left: 1.3em; max-width: 62ch; }
+ol.pasos li { padding-left: 8px; margin-bottom: 10px; }
+ol.pasos li::marker { font-family: "Bricolage", "Segoe UI", sans-serif; font-weight: 700; color: var(--link); }
+.nota { margin-top: 18px; color: var(--muted); }
+
+footer { margin-top: clamp(72px, 10vw, 128px); border-top: 1px solid var(--line); padding-block: 28px 48px; color: var(--muted); font-size: 0.95rem; }
+footer p + p { margin-top: 8px; }
+
+@media (max-width: 800px) {
+  .fila, .fila.al-reves { grid-template-columns: minmax(0, 1fr); }
+  .fila.al-reves > div:first-child { order: 0; }
+  .canciones, .mas { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="ancho">
+  <a class="marca" href="./"><img src="img/lumbre.png" alt="" width="34" height="34">Lumbre</a>
+  <a href="https://github.com/Dashnat/Lumbre">Código en GitHub</a>
+</header>
+
+<main>
+  <div class="portada ancho">
+    <h1>Tus vídeos, fotos y música, en&nbsp;tu&nbsp;computadora</h1>
+    <p class="entrada">Lumbre reúne lo que ya tienes guardado y recuerda por dónde ibas. Sin cuentas, sin anuncios y sin subir nada a internet.</p>
+    <div class="descarga">
+      <a class="boton" href="https://github.com/Dashnat/Lumbre/releases/latest/download/Lumbre-Windows.zip">Descargar para Windows</a>
+      <small>Gratis. No se instala: se extrae y se abre. Pesa unos 130&nbsp;MB.</small>
+    </div>
+
+    <figure>
+      <div class="pantalla">
+        <img id="muestra" src="img/tema-none.webp" width="1600" height="1000" alt="Pantalla de inicio de Lumbre con el tema Lumbre clásico">
+      </div>
+      <fieldset>
+        <legend>Pruébale otro tema</legend>
+        <div class="temas">
+          <label><input type="radio" name="tema" value="none" checked><span style="--punto:#ffb547">Lumbre clásico</span></label>
+          <label><input type="radio" name="tema" value="aurora"><span style="--punto:#5fd8a5">Aurora boreal</span></label>
+          <label><input type="radio" name="tema" value="synthwave"><span style="--punto:#ff94c2">Atardecer synthwave</span></label>
+          <label><input type="radio" name="tema" value="jade"><span style="--punto:#bfe05a">Bosque jade</span></label>
+          <label><input type="radio" name="tema" value="nebula"><span style="--punto:#b9a2ff">Nebulosa violeta</span></label>
+          <label><input type="radio" name="tema" value="solaris"><span style="--punto:#e8930c">Luz de día</span></label>
+        </div>
+      </fieldset>
+    </figure>
+  </div>
+
+  <section class="ancho fila">
+    <div>
+      <h2>Sigue donde lo dejaste</h2>
+      <p>Cada vídeo continúa en el mismo punto. Admite subtítulos, va de 0,25x a 4x y guarda la velocidad y el ecualizador de cada archivo por separado.</p>
+    </div>
+    <div class="pantalla"><img src="img/video.webp" width="1600" height="1000" loading="lazy" alt="Un vídeo reproduciéndose con subtítulos"></div>
+  </section>
+
+  <section class="ancho fila al-reves">
+    <div>
+      <h2>Retoca fotos sin miedo</h2>
+      <p>Recorta, gira y ajusta la luz y el color. Los cambios se guardan en una copia: el original nunca se toca.</p>
+    </div>
+    <div class="pantalla"><img src="img/foto.webp" width="1600" height="1000" loading="lazy" alt="Edición de una foto de un atardecer sobre el agua"></div>
+  </section>
+
+  <section class="ancho musica">
+    <h2>La música, con la pantalla que quieras</h2>
+    <p>Cada canción muestra su carátula, y hay varias pantallas para escucharla, desde un tocadiscos hasta una página de imprenta.</p>
+    <div class="canciones">
+      <div class="pantalla"><img src="img/cancion-vinyl.webp" width="1600" height="1000" loading="lazy" alt="Canción con forma de tocadiscos"></div>
+      <div class="pantalla"><img src="img/cancion-bubble.webp" width="1600" height="1000" loading="lazy" alt="Canción con la carátula en una burbuja"></div>
+      <div class="pantalla"><img src="img/cancion-moon.webp" width="1600" height="1000" loading="lazy" alt="Canción como cuaderno de noche, con estrellas"></div>
+      <div class="pantalla"><img src="img/cancion-paper.webp" width="1600" height="1000" loading="lazy" alt="Canción como página de imprenta"></div>
+    </div>
+  </section>
+
+  <section class="ancho">
+    <h2>Lo demás que hace</h2>
+    <ul class="mas">
+      <li>Reúne tus carpetas en una biblioteca, con listas, favoritos e historial.</li>
+      <li>Encuentra un archivo aunque escribas el nombre con un error.</li>
+      <li>Se maneja con el teclado, y los atajos se pueden cambiar.</li>
+      <li>Tiene minirreproductor y pantalla completa.</li>
+      <li>Abre MP4, MKV, AVI, MOV, WebM, MP3, FLAC, JPG, PNG, HEIC y RAW, entre otros.</li>
+      <li>Cuando sale una versión nueva, te avisa y la instala si aceptas.</li>
+    </ul>
+  </section>
+
+  <section class="ancho">
+    <h2>Cómo abrirlo</h2>
+    <ol class="pasos">
+      <li>Descarga <strong>Lumbre-Windows.zip</strong> con el botón de arriba.</li>
+      <li>Haz clic derecho en el archivo y elige <strong>Extraer todo</strong>.</li>
+      <li>Entra en la carpeta <strong>Lumbre</strong> y haz doble clic en <strong>Lumbre.exe</strong>.</li>
+    </ol>
+    <p class="nota">La primera vez Windows puede decir <strong>Windows protegió su PC</strong>, porque el programa no está firmado. Pulsa <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>.</p>
+    <p class="nota">Es una primera versión y puede tener fallos. Todavía no hay versión para celular, no busca subtítulos en internet y no reproduce contenido protegido, como el de Netflix.</p>
+  </section>
+</main>
+
+<footer class="ancho">
+  <p>El código es público en <a href="https://github.com/Dashnat/Lumbre">GitHub</a>, junto con las <a href="https://github.com/Dashnat/Lumbre/blob/main/docs/LICENCIAS.md">licencias de lo que usa Lumbre</a>.</p>
+  <p>Esta página no usa cookies ni te pide ningún dato.</p>
+</footer>
+
+<script>
+(function () {
+  var picture = document.getElementById("muestra");
+  var choices = document.querySelectorAll('input[name="tema"]');
+  choices.forEach(function (choice) {
+    choice.addEventListener("change", function () {
+      var name = choice.parentElement.textContent.trim();
+      var next = new Image();
+      picture.classList.add("cambiando");
+      next.onload = next.onerror = function () {
+        if (!choice.checked) return;  // another one was picked meanwhile
+        document.documentElement.dataset.tema = choice.value;
+        picture.src = next.src;
+        picture.alt = "Pantalla de inicio de Lumbre con el tema " + name;
+        picture.classList.remove("cambiando");
+      };
+      next.src = "img/tema-" + choice.value + ".webp";
+    });
+  });
+})();
+</script>
+</body>
+</html>

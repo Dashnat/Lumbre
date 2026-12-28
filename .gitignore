@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+*.dll
+*.zip
+# written by the build
+src/lumbre/ui/assets/compilacion.txt
