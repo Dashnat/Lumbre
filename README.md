@@ -126,7 +126,7 @@ borrar.
 
 ## Estado
 
-Versión 1.0, la primera. Las pruebas automáticas pasan en Linux y Windows, pero en
+Versión 1.1. Las pruebas automáticas pasan en Linux y Windows, pero en
 máquinas **sin tarjeta gráfica ni sonido**, así que en tu equipo puede aparecer algún fallo. En
 macOS no se ha probado. El detalle está en
 [funcionalidades y limitaciones](docs/FUNCIONALIDADES.md).
