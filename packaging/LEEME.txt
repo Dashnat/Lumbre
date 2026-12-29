@@ -13,3 +13,6 @@ Para tener un acceso en el escritorio: clic derecho en Lumbre.exe, "Enviar a",
 "Escritorio" (en Windows 11, primero "Mostrar más opciones").
 
 Cuando haya una versión nueva, Lumbre te lo dirá y la instalará si aceptas.
+
+Lumbre es software libre (GPL, versión 3 o posterior) y se ofrece sin ninguna
+garantía. La licencia completa está en el archivo LICENSE.

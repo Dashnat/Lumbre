@@ -131,6 +131,12 @@ máquinas **sin tarjeta gráfica ni sonido**, así que en tu equipo puede aparec
 macOS no se ha probado. El detalle está en
 [funcionalidades y limitaciones](docs/FUNCIONALIDADES.md).
 
+## Licencia
+
+Lumbre es software libre: puedes usarlo, estudiarlo, cambiarlo y compartirlo según la
+[GNU GPL, versión 3 o posterior](LICENSE). Se ofrece sin ninguna garantía. Las bibliotecas que usa
+tienen sus propias [licencias](docs/LICENCIAS.md).
+
 ## Sobre los archivos de este repositorio
 
 Son el código con el que se fabrica la aplicación, y el ZIP los incluye junto al programa.

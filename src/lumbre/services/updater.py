@@ -33,7 +33,7 @@ MANIFEST = "actualizacion.json"
 ARCHIVE = "Lumbre-Windows.zip"
 PROGRAM = "Lumbre.exe"
 INTERNAL = "_internal"
-NOTES = ("LEEME.txt", "LICENCIAS.md")
+NOTES = ("LEEME.txt", "LICENCIAS.md", "LICENSE")
 #: Written by the build; it is not there when running from the source code.
 BUILD_FILE = Path(__file__).parents[1] / "ui" / "assets" / "compilacion.txt"
 LARGEST = 2 * 1024**3  # anything bigger is not Lumbre

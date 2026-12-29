@@ -63,8 +63,7 @@ se vuelve a abrir. Si el cambio falla, queda la versión anterior. La biblioteca
 haya al lado del programa no se tocan. El aviso no sale encima de un vídeo ni de una foto, y la
 búsqueda al abrir se apaga en Configuración.
 
-Límites: **hasta que el repositorio sea público no encuentra ninguna versión**. La primera versión
-con el aviso hay que instalarla a mano. Los demás archivos del ZIP (código y documentos) se quedan
+Límites: la primera versión con el aviso hay que instalarla a mano. Los demás archivos del ZIP (código y documentos) se quedan
 como estaban. La comprobación SHA-256 detecta una descarga dañada, no una publicación hecha por
 alguien que controle la cuenta de GitHub. Si la carpeta no se puede escribir (por ejemplo,
 *Archivos de programa*), no se instala y lo dice.

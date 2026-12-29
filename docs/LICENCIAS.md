@@ -28,7 +28,9 @@ Versiones con las que se ha probado. No es asesoramiento legal.
 - H.264, HEVC y AAC tienen patentes; distribuir decodificadores puede exigir licencias según el
   país.
 
-El proyecto todavía **no tiene licencia propia**: la elige su autor.
+**Lumbre** es software libre, bajo la **GPL-3.0 o posterior** (archivo [`LICENSE`](../LICENSE)).
+El código que acompaña a cada descarga está en
+[GitHub](https://github.com/Dashnat/Lumbre), con la etiqueta de su versión.
 
 ## Avisos de seguridad conocidos
 
