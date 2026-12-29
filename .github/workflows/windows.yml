@@ -96,9 +96,8 @@ jobs:
           if find dist/Lumbre -iname 'libgallium*' -o -iname 'opengl32.dll' | grep .; then
             echo "::error title=Empaquetado::se ha colado el OpenGL de pruebas"; exit 1
           fi
-          # the program plus everything that is in the repository
-          git archive HEAD | tar -x -C dist/Lumbre
-          cp packaging/LEEME.txt dist/Lumbre/
+          # only the program, the instructions and the licences; the source code stays on GitHub
+          cp packaging/LEEME.txt LICENSE docs/LICENCIAS.md dist/Lumbre/
           echo "::notice title=Tamaños::$(cd dist/Lumbre && { echo "total $(du -sm . | cut -f1) MB en $(find . -type f | wc -l) archivos"; find . -type f -size +25M -printf '%s %p\n' | sort -rn; } | sed -z 's/\n/%0A/g')"
           (cd dist && 7z a -tzip -mx=7 -bso0 -bsp0 Lumbre-Windows.zip Lumbre)
           ls -l dist/Lumbre-Windows.zip
@@ -126,9 +125,8 @@ jobs:
           # a folder with spaces and accents, as many real download folders have
           unpacked="check/Descargas del año único"
           7z x -y -bso0 -bsp0 dist/Lumbre-Windows.zip -o"$unpacked"
-          for file in Lumbre.exe README.md pyproject.toml src/lumbre/app.py docs/LICENCIAS.md; do
-            test -f "$unpacked/Lumbre/$file"
-          done
+          # exactly these: nothing else should reach whoever downloads it
+          test "$(ls -A "$unpacked/Lumbre" | LC_ALL=C sort | paste -sd' ')" = "LEEME.txt LICENCIAS.md LICENSE Lumbre.exe _internal"
           cp mesa/x64/*.dll "$unpacked/Lumbre/"
           cp mesa/x64/*.dll "$unpacked/Lumbre/_internal/"
           export LUMBRE_SELFTEST="$(cygpath -w "$PWD/check")" LUMBRE_HOME="$(cygpath -w "$PWD/check/home")"

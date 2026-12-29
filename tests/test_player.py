@@ -116,7 +116,9 @@ def test_processing_flip_aspect_and_info(engine, media):
     assert engine.get("keepaspect") is False
     info = {r["label"]: r["value"] for r in engine.info()}
     assert info["Resolución"] == "640 × 360" and info["Profundidad de color"] == "8 bits"
-    assert info["Aceleración por hardware"] == "No"
+    # "No" without a graphics card, "Sí (decoder)" with one
+    acceleration = info["Aceleración por hardware"]
+    assert acceleration == "No" or acceleration.startswith("Sí (")
 
 
 def test_corrupt_file_reports_failure(engine, media):

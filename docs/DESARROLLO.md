@@ -71,7 +71,9 @@ Sin pantalla (ni `xvfb-run`) las pruebas de interfaz se omiten. Detalles en
 ## ZIP para Windows
 
 `.github/workflows/windows.yml` ejecuta las pruebas en Windows, crea el ZIP portátil y lo publica
-en *Releases* cuando cambian `src`, `tests`, `packaging` o `pyproject.toml`.
+en *Releases* cuando cambian `src`, `tests`, `packaging` o `pyproject.toml`. El ZIP lleva solo
+`Lumbre.exe`, `_internal`, `LEEME.txt`, `LICENSE` y `LICENCIAS.md`; el flujo falla si aparece algo
+más.
 
 ### Actualizaciones
 
@@ -93,4 +95,3 @@ que la nueva arranca y que un archivo ajeno a su lado sigue ahí. Para probarlo 
 
 `pagina/` es una página estática sin dependencias. `.github/workflows/pagina.yml` la publica con
 GitHub Pages cuando el repositorio es público (en *Settings → Pages*, origen **GitHub Actions**).
-No va dentro del ZIP (`.gitattributes`).

@@ -64,9 +64,7 @@ exigir ese análisis.
 
 ## Fallos conocidos de las pruebas en Windows
 
-- `test_processing_flip_aspect_and_info` falla en una computadora con tarjeta gráfica: su última
-  línea espera « Aceleración por hardware: No ». La app informa bien.
 - `test_unsaved_edits_are_never_dropped_silently` falla a veces con la computadora en uso (una
   tecla se pierde). Lo más probable es que la ventana de prueba pierda el foco, pero **no está
   demostrado**.
-- Sin comprobar: pantalla táctil, celular y Linux con estos cambios.
+- Sin comprobar: celular y Linux con estos cambios.

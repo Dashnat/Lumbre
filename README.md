@@ -21,9 +21,9 @@ No hay que instalar nada, ni Python ni ningún otro programa.
 2. Haz clic derecho en el ZIP y elige **Extraer todo**. No abras el programa desde dentro del ZIP.
 3. Entra en la carpeta `Lumbre` y haz doble clic en **Lumbre.exe**.
 
-El ZIP trae el programa (`Lumbre.exe` y su carpeta `_internal`) y además todos los archivos de
-este repositorio. El botón verde **Code → Download ZIP** de GitHub **no** incluye el programa: usa
-el botón de descarga de arriba.
+El ZIP trae solo lo necesario: el programa (`Lumbre.exe` y su carpeta `_internal`), las
+instrucciones y las licencias. El botón verde **Code → Download ZIP** de GitHub es el código y
+**no** incluye el programa: usa el botón de descarga de arriba.
 
 Deja `Lumbre.exe` en su carpeta: necesita los archivos que tiene al lado. Para tener un acceso en
 el escritorio, haz clic derecho en él → **Enviar a → Escritorio** (en Windows 11, primero
@@ -126,9 +126,9 @@ borrar.
 
 ## Estado
 
-Versión 1.1. Las pruebas automáticas pasan en Linux y Windows, pero en
-máquinas **sin tarjeta gráfica ni sonido**, así que en tu equipo puede aparecer algún fallo. En
-macOS no se ha probado. El detalle está en
+Versión 1.2. Las pruebas automáticas pasan en Linux y Windows, en máquinas **sin tarjeta gráfica
+ni sonido**. En Windows se ha usado además con tarjeta gráfica y con pantalla táctil. Aun así, en
+tu equipo puede aparecer algún fallo. En macOS no se ha probado. El detalle está en
 [funcionalidades y limitaciones](docs/FUNCIONALIDADES.md).
 
 ## Licencia
@@ -139,9 +139,8 @@ tienen sus propias [licencias](docs/LICENCIAS.md).
 
 ## Sobre los archivos de este repositorio
 
-Son el código con el que se fabrica la aplicación, y el ZIP los incluye junto al programa.
-`Lumbre.exe` lleva su propia copia dentro, así que no necesitas abrirlos y cambiarlos no modifica
-el programa. Hacen falta para corregirlo o sacar versiones nuevas.
+Son el código con el que se fabrica la aplicación. No van en la descarga: para usar Lumbre no
+hacen falta. Sirven para corregirlo o sacar versiones nuevas.
 
 ## Documentación
 

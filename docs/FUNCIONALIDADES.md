@@ -60,11 +60,11 @@ instante. Temas claro, oscuro y del sistema; atajos configurables.
 repositorio cuál es la última versión. Si hay una más nueva ofrece instalarla: la descarga,
 comprueba que es la publicada (tamaño y SHA-256), se cierra, cambia `Lumbre.exe` y `_internal`, y
 se vuelve a abrir. Si el cambio falla, queda la versión anterior. La biblioteca y los archivos que
-haya al lado del programa no se tocan. El aviso no sale encima de un vídeo ni de una foto, y la
+haya al lado del programa no se tocan (quien venga de la 1.1 o anterior puede borrar a mano las
+carpetas de código que traía el ZIP). El aviso no sale encima de un vídeo ni de una foto, y la
 búsqueda al abrir se apaga en Configuración.
 
-Límites: la primera versión con el aviso hay que instalarla a mano. Los demás archivos del ZIP (código y documentos) se quedan
-como estaban. La comprobación SHA-256 detecta una descarga dañada, no una publicación hecha por
+Límites: la primera versión con el aviso hay que instalarla a mano. La comprobación SHA-256 detecta una descarga dañada, no una publicación hecha por
 alguien que controle la cuenta de GitHub. Si la carpeta no se puede escribir (por ejemplo,
 *Archivos de programa*), no se instala y lo dice.
 
@@ -84,12 +84,11 @@ alguien que controle la cuenta de GitHub. Si la carpeta no se puede escribir (po
 ## Sin comprobar
 
 - **macOS:** ni una sola ejecución.
-- **Windows:** solo en la máquina de GitHub Actions (OpenGL por software y sin audio), donde
-  pasan las pruebas y el programa del ZIP reproduce vídeo, abre PNG y HEIC, lee carátulas y
-  guarda una copia de un vídeo con ajustes.
-- **Aceleración por hardware:** sin GPU. Los ajustes llegan al motor, pero no se sabe si la usa.
-- **Audio real:** sin tarjeta de sonido. No se ha oído nada; multicanal sin probar.
-- **Pantalla táctil real:** los gestos se han probado con eventos táctiles simulados.
+- **Windows:** en la máquina de GitHub Actions (OpenGL por software y sin audio) pasan las
+  pruebas y el programa del ZIP reproduce vídeo, abre PNG y HEIC, lee carátulas y guarda una
+  copia de un vídeo con ajustes. Además se ha usado a mano en equipos reales, con tarjeta
+  gráfica y con pantalla táctil, sin fallos a la vista.
+- **Audio multicanal:** sin probar.
 - **RAW de una cámara real:** solo un DNG sintético generado por las pruebas. CR2, CR3, NEF, ARW y
   los demás dependen de LibRaw.
 - **Rendimiento en tu equipo:** las medidas son con fotos pequeñas sintéticas (ver abajo).
